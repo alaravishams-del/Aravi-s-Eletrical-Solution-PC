@@ -1,0 +1,40 @@
+name: Build Aravi Windows App
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Aravi-Electrical-PC-Windows-Source.zip'
+      - '.github/workflows/build-windows.yml'
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Extract source ZIP
+        shell: pwsh
+        run: |
+          Expand-Archive -Path "Aravi-Electrical-PC-Windows-Source.zip" -DestinationPath "." -Force
+
+      - name: Install dependencies
+        working-directory: Aravi-Electrical-PC
+        run: npm install
+
+      - name: Build Windows installer
+        working-directory: Aravi-Electrical-PC
+        run: npm run dist:win
+
+      - name: Upload Windows EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aravis-Electrical-Solution-Windows-Installer
+          path: Aravi-Electrical-PC/dist/*.exe
